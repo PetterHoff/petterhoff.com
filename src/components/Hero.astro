@@ -1,0 +1,133 @@
+---
+import { email, facts, github, linkedin } from "../data/profile";
+---
+
+<header>
+    <nav aria-label="Contact">
+        <a href={github} target="_blank" rel="noopener">GitHub</a>
+        <a href={linkedin} target="_blank" rel="noopener">LinkedIn</a>
+        <a href={`mailto:${email}`}>Email</a>
+    </nav>
+
+    <div class="content">
+        <h1>Petter Hoff</h1>
+        <p class="lead">I work on making AI agents reliable on real data.</p>
+        <p class="bio">
+            I started out programming LEGO robots as a kid and never really stopped. Now I
+            study data science and build AI agents at Ardoq.
+        </p>
+        <dl>
+            {facts.map((fact) => (
+                <div class="fact">
+                    <dt>{fact.label}</dt>
+                    <dd>
+                        {fact.text}
+                        <span>{fact.detail}</span>
+                    </dd>
+                </div>
+            ))}
+        </dl>
+    </div>
+</header>
+
+<style>
+    header {
+        display: flex;
+        flex-direction: column;
+        min-height: 100svh;
+    }
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 28px;
+        padding: 26px 0;
+        font-size: 16px;
+    }
+    nav a {
+        padding: 6px 0;
+        text-decoration: none;
+    }
+    nav a:hover {
+        text-decoration: underline;
+    }
+    .content {
+        margin: auto 0;
+        padding-bottom: 60px;
+    }
+    h1 {
+        font-size: clamp(56px, 7vw, 112px);
+    }
+    .lead {
+        max-width: 25em;
+        margin-top: 26px;
+        font-size: clamp(21px, 1.9vw, 28px);
+        line-height: 1.35;
+        text-wrap: balance;
+    }
+    .bio {
+        max-width: 32em;
+        margin-top: 18px;
+        font-size: 18px;
+        color: #cfcfcb;
+    }
+
+    dl {
+        display: grid;
+        gap: 18px;
+        max-width: 600px;
+        margin: 44px 0 0;
+    }
+    .fact {
+        display: grid;
+        grid-template-columns: 92px 1fr;
+        gap: 16px;
+    }
+    dt {
+        padding-top: 2px;
+        color: var(--mid);
+    }
+    dd {
+        margin: 0;
+        font-size: 20px;
+        line-height: 1.35;
+    }
+    dd span {
+        display: block;
+        font-size: 17px;
+        color: var(--mid);
+    }
+
+    /* Low windows, such as a small laptop */
+    @media (min-width: 861px) and (max-height: 660px) {
+        nav {
+            padding: 12px 0;
+        }
+        .content {
+            padding-bottom: 20px;
+        }
+        h1 {
+            font-size: 60px;
+        }
+        .lead {
+            margin-top: 14px;
+            font-size: 20px;
+        }
+        .bio {
+            margin-top: 8px;
+            font-size: 16px;
+        }
+        dl {
+            gap: 6px;
+            margin-top: 16px;
+        }
+    }
+    @media (max-width: 860px) {
+        header {
+            min-height: 0;
+        }
+        .content {
+            margin: 6vh 0 0;
+            padding: 0;
+        }
+    }
+</style>

@@ -1,0 +1,89 @@
+---
+import { roles } from "../data/career";
+import { skills, workLanguages } from "../data/profile";
+import Entry from "./Entry.astro";
+
+const languages = workLanguages.map((name) => {
+    const usedIn = roles.filter((role) => role.stack?.includes(name));
+    return {
+        name,
+        categories: usedIn.map((role) => role.category).join(" "),
+        roles: usedIn.map((role) => role.short ?? role.title).join(", "),
+    };
+});
+---
+
+<Entry label="Used at work">
+    <div class="languages">
+        {languages.map((language) => (
+            <button
+                type="button"
+                aria-pressed="false"
+                data-categories={language.categories}
+                data-roles={language.roles}
+            >
+                {language.name}
+            </button>
+        ))}
+    </div>
+    <p class="hint" aria-live="polite">Choose one to see where I used it.</p>
+</Entry>
+
+{skills.map((skill) => (
+    <Entry label={skill.label}>
+        <p>{skill.items}</p>
+    </Entry>
+))}
+
+<script>
+    import type { CategoryId } from "../data/career";
+    import { highlight } from "../solar-system/main";
+
+    const buttons = document.querySelectorAll<HTMLButtonElement>(".languages button");
+    const hint = document.querySelector(".hint")!;
+    const originalHint = hint.textContent;
+
+    buttons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const wasPressed = button.getAttribute("aria-pressed") === "true";
+            buttons.forEach((other) => other.setAttribute("aria-pressed", "false"));
+
+            if (wasPressed) {
+                hint.textContent = originalHint;
+                highlight(null);
+            } else {
+                button.setAttribute("aria-pressed", "true");
+                hint.textContent = button.dataset.roles!;
+                highlight(button.dataset.categories!.split(" ") as CategoryId[]);
+            }
+        });
+    });
+</script>
+
+<style>
+    .languages {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 22px;
+    }
+    button {
+        min-height: 36px;
+        padding: 6px 0;
+        border: 0;
+        border-bottom: 1px solid #777;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+    }
+    button:hover,
+    button[aria-pressed="true"] {
+        border-color: #fff;
+        box-shadow: 0 1px #fff;
+    }
+    .hint {
+        margin-top: 8px;
+        font-size: 15px;
+        color: var(--mid);
+    }
+</style>

@@ -1,0 +1,219 @@
+---
+import { categoryName } from "../data/career";
+import {
+    homePlanet,
+    parkingAt,
+    planets,
+    positionOf,
+    ROCKET_TILT,
+    SLANT,
+    translate,
+    type PlanetData,
+} from "../solar-system/planets";
+import Planet from "./Planet.astro";
+
+/** The direction from a planet to the sun, in degrees. */
+function lightOn(planet: PlanetData) {
+    const { x, y } = positionOf(planet);
+    return Math.round((Math.atan2(-y, -x) * 180) / Math.PI);
+}
+---
+
+<canvas id="sky" aria-hidden="true"></canvas>
+<aside class="solar-system" aria-label="Career overview">
+    <svg viewBox="-338 -300 676 600">
+        {planets.map((planet) => <ellipse class="orbit" rx={planet.orbit} ry={planet.orbit * SLANT} />)}
+        <circle class="sun" r="13" />
+
+        {
+            planets.map((planet) => (
+                <g
+                    class="planet"
+                    data-planet={planet.category}
+                    style={{ transform: translate(positionOf(planet)) }}
+                    tabindex="0"
+                    role="link"
+                    aria-label={categoryName(planet.category)}
+                >
+                    {/* Invisible, makes the planet easier to click */}
+                    <circle class="planet-area" r={planet.size + 22} />
+                    <Planet size={planet.size} look={planet.look} light={lightOn(planet)} />
+                    <text class="planet-name" y={planet.nameIs === "above" ? -planet.size - 18 : planet.size + 38}>
+                        {categoryName(planet.category)}
+                    </text>
+                </g>
+            ))
+        }
+
+        <g
+            class="rocket"
+            style={{ transform: translate(parkingAt(homePlanet)) }}
+            tabindex="0"
+            role="slider"
+            aria-label="Rocket"
+            aria-valuemin="1"
+            aria-valuemax={planets.length}
+            aria-valuenow="1"
+            aria-valuetext={categoryName(homePlanet.category)}
+        >
+            <circle class="rocket-area" r="46" />
+            <g class="drag-hint">
+                <circle r="38" />
+                <text y="-48">drag to nearby planet</text>
+            </g>
+            <g class="rocket-drawing" style={{ transform: `rotate(${ROCKET_TILT}deg)` }}>
+                <path class="flame" d="M-5 17L0 32L5 17Z" />
+                <path class="fins" d="M-8 2L-17 19L-6 14ZM8 2L17 19L6 14Z" />
+                <path class="hull" d="M0 -29C11 -18 12 0 7 15H-7C-12 0 -11 -18 0 -29Z" />
+                <circle class="window" cy="-8" r="4" />
+            </g>
+        </g>
+    </svg>
+</aside>
+
+<script>
+    import "../solar-system/main";
+</script>
+
+<style>
+    /* The script adds .lit to planets, and .dragging and .tried to the rocket. */
+
+    #sky {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        width: 100%;
+        height: 100%;
+    }
+    .solar-system {
+        --name-size: 23px;
+        position: sticky;
+        top: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        height: 100svh;
+    }
+    svg {
+        display: block;
+        width: 100%;
+        max-height: 82svh;
+        overflow: visible;
+    }
+
+    .orbit {
+        fill: none;
+        stroke: #303033;
+        pointer-events: none;
+    }
+    .sun {
+        fill: #fff;
+    }
+    .planet {
+        cursor: pointer;
+        outline: none;
+    }
+    .planet.lit,
+    .planet:hover {
+        --planet: #fff;
+    }
+    .planet-area,
+    .rocket-area {
+        fill: transparent;
+    }
+    .planet:focus-visible .planet-area,
+    .rocket:focus-visible .rocket-area {
+        stroke: #fff;
+        stroke-width: 2;
+    }
+    /* The black edge hides the orbits behind the text. */
+    .planet-name {
+        font-family: var(--serif);
+        font-size: var(--name-size);
+        text-anchor: middle;
+        fill: #c9c9c5;
+        stroke: #000;
+        stroke-width: 9;
+        stroke-linejoin: round;
+        paint-order: stroke;
+        transition: fill 0.2s;
+    }
+    .planet.lit .planet-name,
+    .planet:hover .planet-name {
+        fill: #fff;
+    }
+
+    .rocket {
+        color: #d6d6d2;
+        cursor: grab;
+        outline: none;
+        touch-action: none;
+        transition: transform 0.7s cubic-bezier(0.3, 0, 0.2, 1);
+    }
+    .rocket.dragging {
+        cursor: grabbing;
+        transition: none;
+    }
+    .rocket:hover {
+        color: #fff;
+    }
+    /* The black edge makes the rocket visible in front of a white planet. */
+    .rocket-drawing {
+        stroke: #000;
+        stroke-width: 5;
+        stroke-linejoin: round;
+        paint-order: stroke;
+        transition: transform 0.25s;
+    }
+    .hull {
+        fill: currentColor;
+    }
+    .fins {
+        fill: #8f8f8c;
+    }
+    .window {
+        fill: #000;
+        stroke: none;
+    }
+    .flame {
+        fill: #fff;
+        opacity: 0;
+    }
+    .rocket.dragging .flame {
+        opacity: 1;
+    }
+
+    .drag-hint {
+        transition: opacity 0.3s;
+    }
+    .drag-hint circle {
+        fill: #000;
+        stroke: #5c5c5f;
+    }
+    .drag-hint text {
+        font-size: calc(var(--name-size) * 0.74);
+        text-anchor: middle;
+        fill: var(--mid);
+        stroke: #000;
+        stroke-width: 9;
+        paint-order: stroke;
+    }
+    .rocket.tried .drag-hint {
+        opacity: 0;
+    }
+
+    /* The drawing shrinks with the window, so its text has to grow. */
+    @media (max-width: 1200px) {
+        .solar-system {
+            --name-size: 27px;
+        }
+    }
+    @media (max-width: 860px) {
+        .solar-system {
+            --name-size: 31px;
+            position: static;
+            height: auto;
+            padding: 40px 0 0;
+        }
+    }
+</style>

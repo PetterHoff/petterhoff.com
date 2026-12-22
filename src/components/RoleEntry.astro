@@ -1,0 +1,82 @@
+---
+import type { Role } from "../data/career";
+import Entry from "./Entry.astro";
+
+interface Props {
+    role: Role;
+}
+
+const { role } = Astro.props;
+---
+
+<article class={role.size}>
+    <Entry label={role.period} compact={role.size === "small"}>
+        <h3>{role.title}</h3>
+        <p class="org">{role.org}</p>
+        {role.text && <p class="text">{role.text}</p>}
+        {role.size === "big" && role.stack && <p class="stack">{role.stack.join(", ")}</p>}
+        {role.before && (
+            <ul aria-label="Before that">
+                {role.before.map((earlier) => (
+                    <li>
+                        <h4>{earlier.title}</h4>
+                        <p>{earlier.period}</p>
+                        {earlier.text && <p>{earlier.text}</p>}
+                    </li>
+                ))}
+            </ul>
+        )}
+    </Entry>
+</article>
+
+<style>
+    h3 {
+        margin: 0;
+        font-size: 21px;
+        font-weight: 600;
+        line-height: 1.25;
+    }
+    .org {
+        margin-top: 2px;
+        color: var(--mid);
+    }
+    .text {
+        max-width: 34em;
+        margin-top: 12px;
+    }
+    .stack {
+        margin-top: 10px;
+        font-size: 15px;
+        color: var(--mid);
+    }
+
+    .big h3 {
+        font-family: var(--serif);
+        font-size: 31px;
+        font-weight: 400;
+    }
+    .big .text {
+        font-size: 19px;
+    }
+    .small h3 {
+        font-size: 17px;
+    }
+
+    ul {
+        display: grid;
+        gap: 18px;
+        margin: 28px 0 0;
+        padding: 2px 0 2px 20px;
+        border-left: 1px solid #4a4a4d;
+        list-style: none;
+    }
+    li h4 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 600;
+    }
+    li p {
+        font-size: 15px;
+        color: var(--mid);
+    }
+</style>

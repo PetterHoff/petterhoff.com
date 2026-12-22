@@ -1,373 +1,122 @@
 ---
+import Hero from "../components/Hero.astro";
+import Planet from "../components/Planet.astro";
+import RoleEntry from "../components/RoleEntry.astro";
+import SolarSystem from "../components/SolarSystem.astro";
+import TechStack from "../components/TechStack.astro";
+import { categories, roles } from "../data/career";
+import { email, github, linkedin } from "../data/profile";
 import Layout from "../layouts/Layout.astro";
-
-const jobs = [
-    {
-        title: "Software Engineer Apprentice",
-        company: "Ardoq",
-        period: "Aug 2026 – now",
-        text: "Part-time alongside my studies. Sole developer of a permission-aware sharing agent that turns a 5-step manual flow into a single chat request, owned end-to-end across frontend, backend and AI.",
-        stack: ["TypeScript", "Clojure", "Python"],
-    },
-    {
-        title: "Software Engineer Intern",
-        company: "Ardoq",
-        period: "Jun – Aug 2026",
-        text: "Built an “Import with AI” proof of concept in a team of six, generating knowledge graphs from PDF and DOCX files with a multi-agent pipeline in Clojure and Python.",
-        stack: ["Clojure", "Python"],
-    },
-    {
-        title: "Head of Business Committee",
-        company: "echo – Business Committee",
-        period: "Nov 2025 – Nov 2026",
-        text: "Led echo's business committee, which connects informatics students at UiB with companies. Over the year we hosted 20+ company presentations and took 50 students on a three-day company trip to Oslo. I was responsible for company relationships and contracts, and led a team of 16 student volunteers.",
-        stack: [],
-    },
-    {
-        title: "Board Member – Finance",
-        company: "echo – Business Committee",
-        period: "Jan 2025 – Nov 2025",
-        text: "Managed the committee's internal budget and accounts.",
-        stack: [],
-    },
-    {
-        title: "Board Member",
-        company: "echo – Business Committee",
-        period: "Aug 2024 – Jan 2025",
-        text: "",
-        stack: [],
-    },
-    {
-        title: "Teaching Assistant, Introduction to Programming",
-        company: "University of Bergen",
-        period: "Aug 2024 – Dec 2025",
-        text: "Taught weekly Python seminars for 20–25 students over two semesters.",
-        stack: ["Python"],
-    },
-    {
-        title: "LMG Gunner",
-        company: "Norwegian Armed Forces",
-        period: "Apr 2022 – Apr 2023",
-        text: "Military service.",
-        stack: [],
-    },
-];
-
-// Roles grouped by employer, so several roles at one company show under one heading.
-const employers = jobs.reduce<{ company: string; roles: typeof jobs }[]>(
-    (groups, job) => {
-        const last = groups.at(-1);
-        if (last?.company === job.company) last.roles.push(job);
-        else groups.push({ company: job.company, roles: [job] });
-        return groups;
-    },
-    [],
-);
-
-const education = [
-    {
-        title: "Integrated M.Sc. in Data Science",
-        school: "University of Bergen",
-        period: "Aug 2023 – May 2028",
-        text: "Five-year engineering program. Coursework in algorithms and data structures, machine learning, systems development, optimization and linear algebra.",
-    },
-];
-
-const techColors: Record<string, string> = {
-    "Next.js": "#000000",
-    Supabase: "#3ecf8e",
-    Python: "#3776ab",
-    Clojure: "#5881d8",
-    TypeScript: "#3178c6",
-    Capacitor: "#119eff",
-    "Chrome Extension": "#fbbc04",
-};
-
-// Languages in the chart, each with a fixed colour so a colour always means the same language.
-const chartLanguages: Record<string, string> = {
-    Python: "#257de0",
-    TypeScript: "#f47230",
-    Clojure: "#00b894",
-    Java: "#f2a600",
-    SQL: "#ee7fac",
-};
-
-const usage = Object.entries(chartLanguages)
-    .map(([name, color]) => ({
-        name,
-        color,
-        count: jobs.filter((item) => item.stack.includes(name)).length,
-    }))
-    .filter((language) => language.count > 0)
-    .sort((a, b) => b.count - a.count);
-
-const total = usage.reduce((sum, language) => sum + language.count, 0);
-
-// Donut slices as SVG paths, centred on (0, 0).
-const outer = 90;
-const inner = 56;
-const point = (radius: number, angle: number) =>
-    `${(radius * Math.sin(angle)).toFixed(2)} ${(-radius * Math.cos(angle)).toFixed(2)}`;
-
-let start = 0;
-const slices = usage.map((language) => {
-    const end = start + (language.count / total) * Math.PI * 2;
-    const large = end - start > Math.PI ? 1 : 0;
-    const d = [
-        `M ${point(outer, start)}`,
-        `A ${outer} ${outer} 0 ${large} 1 ${point(outer, end)}`,
-        `L ${point(inner, end)}`,
-        `A ${inner} ${inner} 0 ${large} 0 ${point(inner, start)}`,
-        "Z",
-    ].join(" ");
-    start = end;
-    return {
-        ...language,
-        d,
-        share: Math.round((language.count / total) * 100),
-    };
-});
-
-const skills = [
-    {
-        label: "Languages",
-        items: "Python, TypeScript, JavaScript, Clojure, Java, SQL, SPARQL",
-    },
-    {
-        label: "AI & ML",
-        items: "Multi-agent systems, LLM tool-calling, Graph RAG, vector embeddings",
-    },
-    {
-        label: "Frameworks",
-        items: "React, Next.js, Supabase (PostgreSQL), Capacitor (iOS)",
-    },
-    { label: "Tools", items: "Git, Docker, REST APIs, RDF / triple stores" },
-];
+import { planetFor } from "../solar-system/planets";
 ---
 
 <Layout>
     <main>
-        <h1>Petter Hoff</h1>
-        <p class="intro">
-            I study data science at the University of Bergen and work part-time
-            as a software engineer at Ardoq, where I build AI agents. I like
-            owning things end-to-end, from multi-agent pipelines and backend to
-            web.
-        </p>
-        <nav class="links">
-            <a
-                href="https://github.com/petterhoff"
-                target="_blank"
-                rel="noopener"
-            >
-                GitHub
-            </a>
-            <a
-                href="https://www.linkedin.com/in/petterhoff"
-                target="_blank"
-                rel="noopener"
-            >
-                LinkedIn
-            </a>
-            <a href="mailto:petterah@outlook.com">Email</a>
-        </nav>
+        <div class="intro">
+            <Hero />
+        </div>
 
-        <h2>Education</h2>
-        {education.map((item) => (
-            <article>
-                <h3>
-                    {item.title}, {item.school}
-                </h3>
-                <small>{item.period}</small>
-                <p>{item.text}</p>
-            </article>
-        ))}
+        <div class="space">
+            <SolarSystem />
+        </div>
 
-        <h2>Experience</h2>
-        {employers.map((employer) => (
-            <article class:list={{ multi: employer.roles.length > 1 }}>
-                <h3>{employer.company}</h3>
-                {employer.roles.map((job) => (
-                    <div class="role">
-                        <h4>{job.title}</h4>
-                        <small>{job.period}</small>
-                        {job.stack.length > 0 && (
-                            <ul class="stack">
-                                {job.stack.map((name) => (
-                                    <li
-                                        style={`--color: ${techColors[name] ?? "#999"}`}
-                                    >
-                                        {name}
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                        {job.text && <p>{job.text}</p>}
-                    </div>
-                ))}
-            </article>
-        ))}
-
-        <h2>Tech stack</h2>
-        <p class="note">
-            Languages I have used in my jobs, counted by how many roles use each
-            one.
-        </p>
-        <figure class="usage">
-            <svg
-                viewBox="-100 -100 200 200"
-                role="img"
-                aria-label="Languages used across jobs"
-            >
-                {slices.map((slice) => (
-                    <path d={slice.d} fill={slice.color}>
-                        <title>{`${slice.name}: ${slice.count} of ${total} (${slice.share}%)`}</title>
-                    </path>
-                ))}
-            </svg>
-            <table>
-                <tbody>
-                    {slices.map((slice) => (
-                        <tr>
-                            <td>
-                                <span
-                                    class="swatch"
-                                    style={`background: ${slice.color}`}
-                                ></span>
-                                {slice.name}
-                            </td>
-                            <td>
-                                {slice.count}{" "}
-                                {slice.count === 1 ? "role" : "roles"}
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </figure>
-        <dl class="skills">
-            {skills.map((group) => (
-                <div>
-                    <dt>{group.label}</dt>
-                    <dd>{group.items}</dd>
-                </div>
+        <div class="list">
+            {categories.map((category) => (
+                <section id={category.id}>
+                    <h2>
+                        {category.label}
+                        <svg viewBox="-28 -28 56 56" aria-hidden="true">
+                            <Planet size={14} look={planetFor(category.id).look} light={-140} />
+                        </svg>
+                    </h2>
+                    {roles
+                        .filter((role) => role.category === category.id)
+                        .map((role) => <RoleEntry role={role} />)}
+                </section>
             ))}
-        </dl>
+
+            <section id="stack">
+                <h2>Tech stack</h2>
+                <TechStack />
+            </section>
+
+            <footer>
+                <a class="email" href={`mailto:${email}`}>{email}</a>
+                <p>
+                    <a href={github} target="_blank" rel="noopener">GitHub</a>
+                    <a href={linkedin} target="_blank" rel="noopener">LinkedIn</a>
+                </p>
+            </footer>
+        </div>
     </main>
 </Layout>
 
 <style>
+    /* Text in the left column, the solar system in the right. */
     main {
-        max-width: 640px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+        column-gap: clamp(24px, 4vw, 72px);
+        max-width: calc(1680px + 2 * var(--pad));
         margin: 0 auto;
-        padding: 80px 24px;
-        font-family: system-ui, sans-serif;
-        line-height: 1.6;
+        padding: 0 var(--pad);
+    }
+    .intro,
+    .list {
+        grid-column: 1;
+    }
+    .space {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+    .list {
+        container-type: inline-size; /* Entry.astro adapts to this width */
+    }
+
+    section {
+        padding: 14vh 0 8vh;
     }
     h2 {
-        margin-top: 48px;
-    }
-    h3 {
-        margin-bottom: 0;
-    }
-    small {
-        color: #666;
-    }
-    a {
-        color: inherit;
-    }
-    .stack {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        padding: 0;
-        margin: 8px 0;
-        list-style: none;
-    }
-    .stack li {
         display: flex;
         align-items: center;
-        gap: 6px;
-        padding: 2px 10px;
-        border: 1px solid #ddd;
-        border-radius: 6px;
-        font-size: 14px;
+        gap: 12px;
+        padding-bottom: 26px;
+        font-size: clamp(34px, 3.4vw, 48px);
     }
-    .stack li::before {
-        content: "";
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: var(--color);
+    h2 svg {
+        flex: none;
+        width: 56px;
+        margin: -10px 0;
     }
-    .intro {
-        font-size: 18px;
+
+    footer {
+        padding: 16vh 0 26vh;
     }
-    h4 {
-        margin: 12px 0 0;
-        font-weight: 500;
+    footer p {
+        margin-top: 22px;
     }
-    .multi .role {
-        border-left: 2px solid #eee;
-        padding-left: 12px;
+    footer p a {
+        margin-right: 24px;
     }
-    .links {
-        display: flex;
-        gap: 16px;
+    .email {
+        font-family: var(--serif);
+        font-size: clamp(22px, 2.6vw, 34px);
+        overflow-wrap: anywhere;
     }
-    .links a {
-        color: #666;
-        text-decoration: none;
-    }
-    .links a:hover {
-        color: inherit;
-        text-decoration: underline;
-    }
-    .note {
-        color: #666;
-    }
-    .usage {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 32px;
-        margin: 24px 0;
-    }
-    .usage svg {
-        width: 180px;
-        height: 180px;
-    }
-    .usage path {
-        stroke: #fff;
-        stroke-width: 2;
-        transition: opacity 0.15s;
-    }
-    .usage svg:hover path:not(:hover) {
-        opacity: 0.35;
-    }
-    .usage table {
-        border-collapse: collapse;
-    }
-    .usage td {
-        padding: 4px 16px 4px 0;
-    }
-    .usage td:last-child {
-        color: #666;
-    }
-    .swatch {
-        display: inline-block;
-        width: 10px;
-        height: 10px;
-        margin-right: 8px;
-        border-radius: 50%;
-    }
-    .skills div {
-        margin-bottom: 8px;
-    }
-    .skills dt {
-        font-weight: 600;
-    }
-    .skills dd {
-        margin: 0;
+
+    @media (max-width: 860px) {
+        main {
+            display: block;
+        }
+        section {
+            padding-top: 11vh;
+        }
+        h2 {
+            gap: 4px;
+            font-size: 30px;
+        }
+        h2 svg {
+            width: 46px;
+        }
     }
 </style>

@@ -1,0 +1,47 @@
+---
+// A row in the list: a grey label to the left, and the content to the right.
+
+interface Props {
+    label: string;
+    compact?: boolean;
+}
+
+const { label, compact } = Astro.props;
+---
+
+<div class:list={["entry", { compact }]}>
+    <p class="label">{label}</p>
+    <div>
+        <slot />
+    </div>
+</div>
+
+<style>
+    .entry {
+        display: grid;
+        gap: 6px 20px;
+        padding: 30px 0;
+        border-top: 1px solid var(--line);
+    }
+    .compact {
+        padding: 20px 0;
+    }
+    .label {
+        padding-top: 3px;
+        font-size: 15px;
+        color: var(--mid);
+    }
+    /* Buttons are taller than text, so the label moves down to line up. */
+    .entry:has(button) .label {
+        padding-top: 8px;
+    }
+
+    @container (min-width: 540px) {
+        .entry {
+            grid-template-columns: 150px 1fr;
+        }
+        .label {
+            white-space: nowrap;
+        }
+    }
+</style>

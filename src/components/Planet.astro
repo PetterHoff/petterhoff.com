@@ -1,0 +1,66 @@
+---
+// Draws one planet around (0, 0). Has to be inside an <svg>.
+
+import type { PlanetData } from "../solar-system/planets";
+
+interface Props {
+    size: PlanetData["size"];
+    look: PlanetData["look"];
+    /** Where the light comes from, in degrees. */
+    light: number;
+}
+
+const { size: r, look, light } = Astro.props;
+
+// A half circle towards the light, and a flatter curve on the other side.
+const litPart = `M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${r * 0.5} ${r} 0 0 1 0 ${-r}`;
+---
+
+<g class="planet-drawing">
+    {look === "ring" && <ellipse class="planet-ring" rx={r * 1.85} ry={r * 0.5} transform="rotate(-18)" />}
+    <circle class="planet-dark" r={r} />
+    <path class="planet-lit" d={litPart} transform={`rotate(${light})`} />
+    {
+        look === "bands" && (
+            <path
+                class="planet-lines"
+                transform="rotate(-18)"
+                d={`M${-r * 0.92} ${-r * 0.38}Q0 ${-r * 0.16} ${r * 0.92} ${-r * 0.38}
+                    M${-r} 0Q0 ${r * 0.24} ${r} 0
+                    M${-r * 0.88} ${r * 0.46}Q0 ${r * 0.7} ${r * 0.88} ${r * 0.46}`}
+            />
+        )
+    }
+    {
+        look === "craters" && (
+            <g class="planet-lines">
+                <circle cx={-r * 0.3} cy={r * 0.1} r={r * 0.24} />
+                <circle cx={r * 0.28} cy={r * 0.48} r={r * 0.15} />
+                <circle cx={r * 0.12} cy={-r * 0.42} r={r * 0.13} />
+            </g>
+        )
+    }
+    {/* The front half of the ring, on top of the planet */}
+    {look === "ring" && <path class="planet-ring" d={`M${-r * 1.85} 0A${r * 1.85} ${r * 0.5} 0 0 0 ${r * 1.85} 0`} transform="rotate(-18)" />}
+</g>
+
+<style>
+    .planet-dark {
+        fill: #39393c;
+    }
+    .planet-lit {
+        fill: var(--planet, #c4c4c0);
+        transition: fill 0.2s;
+    }
+    .planet-lines {
+        fill: none;
+        stroke: #00000070;
+        stroke-width: 1.5;
+    }
+    .planet-ring {
+        fill: none;
+        stroke: var(--planet, #c4c4c0);
+        stroke-width: 2;
+        transition: stroke 0.2s;
+    }
+</style>
