@@ -7,6 +7,8 @@ export type CategoryId = "software" | "leadership" | "education" | "military";
 export interface Category {
     id: CategoryId;
     label: string;
+    /** Used in the menu on small screens. */
+    shortLabel: string;
 }
 
 export interface Role {
@@ -25,10 +27,10 @@ export interface Role {
 }
 
 export const categories: Category[] = [
-    { id: "software", label: "Software engineering" },
-    { id: "leadership", label: "Leadership" },
-    { id: "education", label: "Education" },
-    { id: "military", label: "Military service" },
+    { id: "software", label: "Software engineering", shortLabel: "Software" },
+    { id: "leadership", label: "Leadership", shortLabel: "Leadership" },
+    { id: "education", label: "Education", shortLabel: "Education" },
+    { id: "military", label: "Military service", shortLabel: "Military" },
 ];
 
 export function categoryName(id: CategoryId) {

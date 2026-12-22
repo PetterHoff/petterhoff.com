@@ -10,7 +10,6 @@ const planetElements = planets.map(
     (planet) => svg.querySelector<SVGGElement>(`[data-planet="${planet.category}"]`)!,
 );
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const smallScreen = matchMedia("(max-width: 860px)");
 
 let rocketPlanet = homePlanet; // while dragging: the closest planet
 let choosing = false; // the visitor is moving the rocket
@@ -76,7 +75,6 @@ function goTo(planet: PlanetData) {
 
 function arrive() {
     goingTo = null;
-    if (smallScreen.matches) moveRocket(homePlanet); // out of view, so ready for next time
     updateLights();
 }
 
@@ -179,7 +177,7 @@ rocket.addEventListener("blur", () => {
 
 // ---------- Start ----------
 
-if (scrollY <= 10 && !reducedMotion.matches && !smallScreen.matches) {
+if (scrollY <= 10 && !reducedMotion.matches) {
     playOpening(planetElements, rocket);
 }
 drawStars();

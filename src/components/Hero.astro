@@ -1,5 +1,6 @@
 ---
 import { email, facts, github, linkedin } from "../data/profile";
+import PlanetMenu from "./PlanetMenu.astro";
 ---
 
 <header>
@@ -16,6 +17,7 @@ import { email, facts, github, linkedin } from "../data/profile";
             I started out programming LEGO robots as a kid and never really stopped. Now I
             study data science and build AI agents at Ardoq.
         </p>
+        <PlanetMenu />
         <dl>
             {facts.map((fact) => (
                 <div class="fact">
@@ -126,7 +128,7 @@ import { email, facts, github, linkedin } from "../data/profile";
             min-height: 0;
         }
         .content {
-            margin: 6vh 0 0;
+            margin: 3vh 0 0;
             padding: 0;
         }
     }

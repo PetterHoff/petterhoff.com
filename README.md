@@ -39,6 +39,7 @@ src/
 ├── components/
 │   ├── Hero.astro             the first screen
 │   ├── SolarSystem.astro      draws the solar system
+│   ├── PlanetMenu.astro       shown instead of the solar system on mobile
 │   ├── Planet.astro           draws one planet
 │   ├── RoleEntry.astro        one job or degree
 │   ├── TechStack.astro        languages and tools
